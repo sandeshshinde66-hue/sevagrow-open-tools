@@ -1,25 +1,38 @@
 # SevaGrow Open Tools
 
-Three offline calculators for RO water purifier service technicians. Open `index.html` in a modern browser. No installation, account or internet connection needed. Choose Marathi, Hindi or English at the top. Inputs stay in memory when you change languages and are discarded on reload.
+[Open the free RO service toolkit](https://sandeshshinde66-hue.github.io/sevagrow-open-tools/)
 
-**मराठी** — फोल्डरमधली `index.html` उघडा. सर्व्हिसचा खर्च, AMC मधल्या उरलेल्या भेटी किंवा फिल्टर बदलण्याची पुढची तारीख लगेच पाहता येते.
+Six English tools for reverse osmosis service technicians. No sign-in, API key or build step.
 
-**हिन्दी** — ब्राउज़र में `index.html` खोलें। सर्विस का खर्च, AMC की बाकी विज़िट या फ़िल्टर बदलने की अगली तारीख देखें।
+| Tool | Example |
+| --- | --- |
+| Service | ₹350 labour + ₹1,200 parts + ₹50 travel = ₹1,600 |
+| AMC | ₹1,200 annual fee with four visits and one completed leaves three visits at ₹300 average per included visit |
+| Filter | 31 January 2024 plus one calendar month lands on 29 February |
+| Estimate | Add parts by quantity and unit price. Add labour and travel once. Copy the estimate or print to PDF. Taxes and discounts are excluded. |
+| Fault guide | Choose a symptom, read possible causes and carry the symptom into a report. Follow the model manual and consult qualified service personnel. |
+| Report | Record the work, parts, visit outcome and follow-up date. Copy or print before leaving the page. |
 
-| Tool | Example | Result |
-| --- | --- | --- |
-| Service | ₹350 labour + ₹1,200 parts + ₹50 travel | ₹1,600 before taxes and discounts |
-| Annual maintenance contract (AMC) | ₹1,200 annually, 4 visits included, 1 completed | 3 visits left, ₹300 average per included visit |
-| Filter | 31 January 2024 + 1 month | 29 February 2024 |
+The guide cannot verify drinking water safety or confirm a fault. See the [EPA water treatment guide](https://www.epa.gov/system/files/documents/2025-01/ws-products-home-water-treatment-guide_v2_508.pdf) and a [sample RO manual](https://www.watts.com/dfsmedia/0533dbba17714b1ab581ab07a4cbb521/81123-source/299325-iom-wq-wqc4ro).
 
-Enter amounts in rupees with up to seven whole digits and two decimal places, without commas. Use 0 for unused costs. Visit counts are whole numbers up to 999. Include only completed visits covered by the contract. The average is rounded to the nearest paise and does not determine refunds.
+## Offline use and privacy
 
-Filter dates use calendar months (1–120) from the supplied date (years 1900–9900), clamping to the last day of shorter months. The interval is your choice. Follow manufacturer instructions and check actual filter condition. This tool does not schedule notifications or sync with a customer database.
+Open the site online and wait for Offline ready. Use your browser's install or add-to-home-screen menu where available. Clearing browser storage removes the offline copy. The service worker caches app files only. Entries are held in memory and reset on reload. Copied and printed content is controlled by your device. No message is sent automatically.
 
-## Development
+## JavaScript library
 
-Use Node.js 18 or newer and run `node test.cjs` from this directory. No packages are needed. The tests exercise the calculation function directly from the HTML. For UI changes, check all three languages at narrow and desktop widths. Include a reproducible example with any bug report and keep customer data private.
+Use Node.js 18+ and run `node test.cjs` from the repository root. No dependencies. The GitHub workflow runs on pushes and pull requests.
 
-## License
+```js
+const {serviceCost, amcBalance, nextFilterDate, estimate} = require('./ro.js');
+serviceCost('350','1200','50'); // 160000 paise
+amcBalance('1200','4','1'); // [3, 30000]
+nextFilterDate('2024-01-31','1'); // '2024-02-29'
+estimate([['Filter','2','150']], '250', '50'); // {lines:[30000], parts:30000, total:60000}
+```
 
-MIT. See [LICENSE](LICENSE). This license applies only to the files in this project.
+Pass strings with no commas. Prices accept up to seven whole digits and two decimal places. Visit counts and quantities go up to 999. The interval is 1–120 months. Invalid fields return null for the result or estimate total. For browser use, load ro.js as a classic script and access roTools.
+
+To test locally run `python -m http.server 8000` and visit http://localhost:8000/. Bump the cache name in sw.js when changing cached assets. Report bugs with synthetic data only.
+
+MIT license. See [LICENSE](LICENSE).
