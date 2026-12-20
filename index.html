@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="mr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SevaGrow Open Tools · RO</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f4f8f5;color:#123c32;font:16px/1.55 system-ui,sans-serif;max-width:780px;padding:clamp(14px,4vw,36px)}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{font-size:18px;font-weight:750;flex-wrap:wrap}header span{color:#087f5b}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #b5ccc2;border-radius:12px;padding:11px;min-height:48px;min-width:0}
+button{cursor:pointer;flex:1;font-weight:650;padding:10px 4px}button[aria-pressed=true]{background:#123c32;color:white;border-color:#123c32}
+h1{font-size:clamp(24px,5vw,34px);margin:32px 0 14px;letter-spacing:-.02em}
+main{background:white;border:1px solid #dce8df;border-radius:20px;margin-top:14px;padding:clamp(16px,4vw,30px);box-shadow:0 10px 38px #123c3209}
+#fields{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+input{display:block;width:100%;margin-top:6px}label{font-weight:550;min-width:0}
+output{display:block;background:#def5e9;border-radius:15px;padding:20px;margin-top:24px}strong{display:block;font-size:clamp(24px,5vw,36px);line-height:1.4;overflow-wrap:anywhere}
+p,footer{font-size:14px;color:#46645b;margin:16px 0 0}footer{text-align:center}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #eaa145}
+</style>
+<header><div>SevaGrow <span>Open Tools</span></div><select aria-label="Language / भाषा" id="lang"><option value="mr">मराठी</option><option value="hi">हिन्दी</option><option value="en">English</option></select></header>
+<h1></h1><nav></nav>
+<main><div id="fields"></div><output aria-live="polite"></output><p></p></main><footer></footer>
+<script id="math">
+function calculate(tool,values){
+  const [a,b,c]=values;
+  if(!Number.isInteger(tool)||tool<0||tool>2||values.length!==[3,3,2][tool])return null;
+  if(tool===2){
+    if(!/^\d{4}-\d\d-\d\d$/.test(a)||+a.slice(0,4)<1900||+a.slice(0,4)>9900)return null;
+    const d=new Date(a+'T00:00:00Z');
+    if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==a||!/^\d+$/.test(b)||+b<1||+b>120)return null;
+    const day=d.getUTCDate();
+    d.setUTCMonth(d.getUTCMonth()+Number(b)+1,0);
+    d.setUTCDate(Math.min(day,d.getUTCDate()));
+    return d.toISOString().slice(0,10);
+  }
+  const money=s=>/^\d{1,7}(\.\d{1,2})?$/.test(s)?Math.round(Number(s)*100):NaN;
+  if(tool===0){
+    const total=money(a)+money(b)+money(c);
+    return Number.isFinite(total)?total:null;
+  }
+  if(!/^\d{1,3}$/.test(b)||+b<1||!/^\d{1,3}$/.test(c)||+c>+b||!Number.isFinite(money(a)))return null;
+  return [Number(b)-Number(c),Math.round(money(a)/Number(b))];
+}
+</script>
+<script>
+const words={
+mr:['आरओ सर्व्हिसचा हिशोब','सर्व्हिस','AMC','फिल्टर','मजुरी (₹)','सुटे भाग (₹)','प्रवास (₹)','वार्षिक शुल्क (₹)','करारातील एकूण भेटी','पूर्ण झालेल्या भेटी','फिल्टर बदलल्याची तारीख','किती महिन्यांनी बदलायचा?','एकूण खर्च','उरलेल्या भेटी','प्रति भेट सरासरी शुल्क','पुढची अंदाजे तारीख','कर आणि सवलत धरलेली नाही. खर्च नसल्यास 0 टाका.','सरासरी शुल्क = वार्षिक शुल्क ÷ करारातील एकूण भेटी. पूर्ण भेटी एकूण भेटींपेक्षा जास्त असू शकत नाहीत.','1 ते 120 महिने निवडा. फिल्टरची स्थिती आणि कंपनीच्या सूचनेनुसार तारीख ठरवा.','सर्व रकाने तपासा.','ऑफलाइन चालतं. माहिती कुठेही पाठवली जात नाही.'],
+hi:['आरओ सर्विस का हिसाब','सर्विस','AMC','फ़िल्टर','मज़दूरी (₹)','पुर्ज़े (₹)','यात्रा (₹)','सालाना शुल्क (₹)','अनुबंध में कुल विज़िट','पूरी हुई विज़िट','फ़िल्टर बदलने की तारीख','कितने महीने बाद बदलना है?','कुल खर्च','बाकी विज़िट','प्रति विज़िट औसत शुल्क','अगली अनुमानित तारीख','टैक्स और छूट शामिल नहीं हैं। खर्च न हो तो 0 डालें।','औसत शुल्क = सालाना शुल्क ÷ कुल विज़िट। पूरी हुई विज़िट कुल से अधिक नहीं हो सकतीं।','1 से 120 महीने चुनें। फ़िल्टर की स्थिति और निर्माता की सलाह के अनुसार तारीख तय करें।','सभी फ़ील्ड जाँचें।','ऑफ़लाइन चलता है। जानकारी कहीं नहीं भेजी जाती।'],
+en:['RO service calculators','Service','AMC','Filter','Labour (₹)','Parts (₹)','Travel (₹)','Annual fee (₹)','Visits included','Visits completed','Last replacement','Interval in months','Total cost','Visits remaining','Average fee per visit','Estimated next date','Excludes taxes and discounts. Enter 0 for any unused cost.','Average fee = annual fee ÷ included visits. Completed visits cannot exceed included visits.','Choose 1–120 months. Check filter condition and manufacturer guidance before replacement.','Check all fields.','Works offline. No data is sent.']};
+const $=s=>document.querySelector(s), state=[['0','0','0'],['0','4','0'],['','6']];
+let tool=0;
+function update(){
+ const l=$('select').value,w=words[l],v=calculate(tool,state[tool]);
+ const rupees=n=>new Intl.NumberFormat(l+'-IN',{style:'currency',currency:'INR'}).format(n/100);
+ const out=$('output');
+ out.replaceChildren();
+ if(v===null){out.textContent=tool===2&&!state[2][0]?w[10]:w[19];return}
+ const result=document.createElement('strong');
+ result.textContent=tool===0?rupees(v):tool===1?v[0]:new Date(v).toLocaleDateString(l+'-IN',{dateStyle:'long',timeZone:'UTC'});
+ out.append(w[[12,13,15][tool]],result);
+ if(tool===1)out.append(w[14]+' · '+rupees(v[1]));
+}
+function render(){
+ const l=$('select').value,w=words[l];
+ document.documentElement.lang=l;
+ $('h1').textContent=w[0];
+ $('nav').replaceChildren(...w.slice(1,4).map((name,i)=>{
+   const button=document.createElement('button');
+   button.textContent=name;button.setAttribute('aria-pressed',i===tool);
+   button.onclick=()=>{tool=i;render();$('nav').children[i].focus()};return button;
+ }));
+ $('#fields').replaceChildren(...state[tool].map((value,i)=>{
+   const label=document.createElement('label'),input=document.createElement('input');
+   label.textContent=w[4+3*tool+i];
+   if(tool===2&&!i)input.type='date';
+   else input.inputMode=tool===0||tool===1&&!i?'decimal':'numeric';
+   input.value=value;input.oninput=()=>{state[tool][i]=input.value;update()};
+   label.append(input);return label;
+ }));
+ $('p').textContent=w[16+tool];$('footer').textContent=w[20];update();
+}
+$('select').onchange=render;render();
+</script></html>
