@@ -1,7 +1,11 @@
 <!doctype html>
-<html lang="mr">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg">
+<meta name="theme-color" content="#123c32">
+<meta name="description" content="Free RO service calculators, parts estimates, troubleshooting and printable visit reports. No login.">
 <title>SevaGrow Open Tools · RO</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#f4f8f5;color:#123c32;font:16px/1.55 system-ui,sans-serif;max-width:780px;padding:clamp(14px,4vw,36px)}
@@ -15,41 +19,50 @@ main{background:white;border:1px solid #dce8df;border-radius:20px;margin-top:14p
 input{display:block;width:100%;margin-top:6px}label{font-weight:550;min-width:0}
 output{display:block;background:#def5e9;border-radius:15px;padding:20px;margin-top:24px}strong{display:block;font-size:clamp(24px,5vw,36px);line-height:1.4;overflow-wrap:anywhere}
 p,footer{font-size:14px;color:#46645b;margin:16px 0 0}footer{text-align:center}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #eaa145}
-</style>
-<header><div>SevaGrow <span>Open Tools</span></div><select aria-label="Language / भाषा" id="lang"><option value="mr">मराठी</option><option value="hi">हिन्दी</option><option value="en">English</option></select></header>
-<h1></h1><nav></nav>
-<main><div id="fields"></div><output aria-live="polite"></output><p></p></main><footer></footer>
-<script id="math">
-function calculate(tool,values){
-  const [a,b,c]=values;
-  if(!Number.isInteger(tool)||tool<0||tool>2||values.length!==[3,3,2][tool])return null;
-  if(tool===2){
-    if(!/^\d{4}-\d\d-\d\d$/.test(a)||+a.slice(0,4)<1900||+a.slice(0,4)>9900)return null;
-    const d=new Date(a+'T00:00:00Z');
-    if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==a||!/^\d+$/.test(b)||+b<1||+b>120)return null;
-    const day=d.getUTCDate();
-    d.setUTCMonth(d.getUTCMonth()+Number(b)+1,0);
-    d.setUTCDate(Math.min(day,d.getUTCDate()));
-    return d.toISOString().slice(0,10);
-  }
-  const money=s=>/^\d{1,7}(\.\d{1,2})?$/.test(s)?Math.round(Number(s)*100):NaN;
-  if(tool===0){
-    const total=money(a)+money(b)+money(c);
-    return Number.isFinite(total)?total:null;
-  }
-  if(!/^\d{1,3}$/.test(b)||+b<1||!/^\d{1,3}$/.test(c)||+c>+b||!Number.isFinite(money(a)))return null;
-  return [Number(b)-Number(c),Math.round(money(a)/Number(b))];
+@media(max-width:540px){nav{display:grid;grid-template-columns:1fr 1fr}}
+[hidden]{display:none!important}
+fieldset{border:1px solid #bed7ca;border-radius:14px;padding:14px;margin:0 0 14px;min-width:0}
+legend{font-weight:700;color:#087f5b}
+.pair{display:flex;align-items:center;gap:10px;margin-top:14px;overflow-wrap:anywhere}
+.pair>*{flex:1;min-width:0}
+fieldset .pair:last-child button{color:#983a32;flex:0 0 90px}
+#quote>button{width:100%;color:#087f5b;border:1px dashed #087f5b}
+.preview{padding:16px;border-radius:14px;background:#def5e9;overflow-wrap:anywhere;margin-top:16px}
+.preview h2{font-size:20px;margin:0}.preview div{padding:5px 0;border-bottom:1px solid #bed7ca}
+.preview strong{font-size:22px;margin:10px 0}
+.preview+.pair button{background:#087f5b;color:white}button:disabled{opacity:.55;cursor:default}
+textarea{width:100%;height:190px;font:inherit}
+@media print{
+ body:has(#quote:not([hidden])) :is(header,h1,nav,footer),#quote>:not(.preview){display:none!important}
+ body,main,.preview{background:white;color:black;border:none;padding:0;box-shadow:none}
+ .preview div,.preview strong{break-inside:avoid}
 }
-</script>
+
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#ready{font-size:12px;padding:6px 12px;background:#d9f4e6;color:#12513d;border-radius:20px}
+#extra select,#extra>button{width:100%;margin-top:10px}
+#extra>button{background:#123c32;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:15px;margin-top:18px}
+textarea{font:inherit;border-radius:12px;padding:10px;border:1px solid #b5ccc2;height:100px}
+.preview div{white-space:pre-wrap}.preview h2:not(:first-child){margin-top:18px}
+#extra>p:first-child{margin-top:0}
+@media(max-width:370px){nav{grid-template-columns:1fr 1fr}}
+@media print{
+ header,h1,nav,footer,#extra>:not(.preview){display:none!important}
+ .preview{overflow:visible}body{max-width:none}
+}
+</style>
+<header><div>SevaGrow <span>Open Tools</span></div><small id="ready">RO toolkit</small></header>
+<h1></h1><nav></nav>
+<main><div id="extra" hidden></div><div id="quote" hidden></div><div id="basic"><div id="fields"></div><output aria-live="polite"></output><p></p></div></main><footer></footer>
+<script src="./ro.js"></script>
 <script>
 const words={
-mr:['आरओ सर्व्हिसचा हिशोब','सर्व्हिस','AMC','फिल्टर','मजुरी (₹)','सुटे भाग (₹)','प्रवास (₹)','वार्षिक शुल्क (₹)','करारातील एकूण भेटी','पूर्ण झालेल्या भेटी','फिल्टर बदलल्याची तारीख','किती महिन्यांनी बदलायचा?','एकूण खर्च','उरलेल्या भेटी','प्रति भेट सरासरी शुल्क','पुढची अंदाजे तारीख','कर आणि सवलत धरलेली नाही. खर्च नसल्यास 0 टाका.','सरासरी शुल्क = वार्षिक शुल्क ÷ करारातील एकूण भेटी. पूर्ण भेटी एकूण भेटींपेक्षा जास्त असू शकत नाहीत.','1 ते 120 महिने निवडा. फिल्टरची स्थिती आणि कंपनीच्या सूचनेनुसार तारीख ठरवा.','सर्व रकाने तपासा.','ऑफलाइन चालतं. माहिती कुठेही पाठवली जात नाही.'],
-hi:['आरओ सर्विस का हिसाब','सर्विस','AMC','फ़िल्टर','मज़दूरी (₹)','पुर्ज़े (₹)','यात्रा (₹)','सालाना शुल्क (₹)','अनुबंध में कुल विज़िट','पूरी हुई विज़िट','फ़िल्टर बदलने की तारीख','कितने महीने बाद बदलना है?','कुल खर्च','बाकी विज़िट','प्रति विज़िट औसत शुल्क','अगली अनुमानित तारीख','टैक्स और छूट शामिल नहीं हैं। खर्च न हो तो 0 डालें।','औसत शुल्क = सालाना शुल्क ÷ कुल विज़िट। पूरी हुई विज़िट कुल से अधिक नहीं हो सकतीं।','1 से 120 महीने चुनें। फ़िल्टर की स्थिति और निर्माता की सलाह के अनुसार तारीख तय करें।','सभी फ़ील्ड जाँचें।','ऑफ़लाइन चलता है। जानकारी कहीं नहीं भेजी जाती।'],
-en:['RO service calculators','Service','AMC','Filter','Labour (₹)','Parts (₹)','Travel (₹)','Annual fee (₹)','Visits included','Visits completed','Last replacement','Interval in months','Total cost','Visits remaining','Average fee per visit','Estimated next date','Excludes taxes and discounts. Enter 0 for any unused cost.','Average fee = annual fee ÷ included visits. Completed visits cannot exceed included visits.','Choose 1–120 months. Check filter condition and manufacturer guidance before replacement.','Check all fields.','Works offline. No data is sent.']};
+en:['RO service toolkit','Service','AMC','Filter','Labour (₹)','Parts (₹)','Travel (₹)','Annual fee (₹)','Visits included','Visits completed','Last replacement','Interval in months','Total cost','Visits remaining','Average fee per visit','Estimated next date','Excludes taxes and discounts. Enter 0 for any unused cost.','Average fee = annual fee ÷ included visits. Completed visits cannot exceed included visits.','Choose 1–120 months. Check filter condition and manufacturer guidance before replacement.','Check all fields.','Entries stay on this page. Copy or print before reloading.']};
 const $=s=>document.querySelector(s), state=[['0','0','0'],['0','4','0'],['','6']];
 let tool=0;
 function update(){
- const l=$('select').value,w=words[l],v=calculate(tool,state[tool]);
+ const l='en',w=words[l],v=calculate(tool,state[tool]);
  const rupees=n=>new Intl.NumberFormat(l+'-IN',{style:'currency',currency:'INR'}).format(n/100);
  const out=$('output');
  out.replaceChildren();
@@ -59,15 +72,119 @@ function update(){
  out.append(w[[12,13,15][tool]],result);
  if(tool===1)out.append(w[14]+' · '+rupees(v[1]));
 }
+const labels={
+ en:['Estimate','Part name','Qty','Rate (₹)','Remove','Add part','Parts subtotal','Estimated total','Copy text','Print / PDF','Copied','RO repair estimate','Enter each part name, quantity (1–999) and rate. Use non-negative amounts.','Excludes taxes and discounts. This is not an invoice.','e.g. carbon filter','Select the text to copy it','Amount']
+};
+const quote={rows:[['','1','']],fees:['0','0']};
+const el=(tag,text='')=>{const node=document.createElement(tag);node.textContent=text;return node};
+function renderEstimate(){
+ const lang='en',q=labels[lang],w=words[lang];
+ const fmt=n=>new Intl.NumberFormat(lang+'-IN',{style:'currency',currency:'INR'}).format(n/100);
+ const area=$('#quote'),list=el('div'),add=el('button','＋ '+q[5]),fees=el('div'),preview=el('div'),
+ actions=el('div'),copy=el('button',q[8]),printBtn=el('button',q[9]),message=el('div'),manual=el('textarea');
+ manual.readOnly=true;manual.hidden=true;manual.setAttribute('aria-label',q[11]);message.setAttribute('role','status');
+ actions.className='pair';fees.className='pair';preview.className='preview';preview.setAttribute('aria-live','polite');
+ actions.append(copy,printBtn);area.replaceChildren(list,add,fees,preview,actions,message,manual);
+ const amounts=[];
+ function field(label,arr,i,type,placeholder=''){
+   const box=el('label',label),input=el('input');input.value=arr[i];input.placeholder=placeholder;
+   input.inputMode=type;input.maxLength=type==='text'?64:type==='numeric'?3:10;
+   input.oninput=()=>{arr[i]=input.value;refresh()};box.append(input);return box;
+ }
+ quote.rows.forEach((row,i)=>{
+   const card=el('fieldset'),legend=el('legend','#'+(i+1)),pair=el('div'),foot=el('div'),amt=el('b'),remove=el('button',q[4]);
+   amounts.push(amt);pair.className=foot.className='pair';remove.disabled=quote.rows.length===1;
+   remove.setAttribute('aria-label',q[4]+' '+(i+1));
+   remove.onclick=()=>{quote.rows.splice(i,1);renderEstimate();$('#quote fieldset input').focus()};
+   pair.append(field(q[2],row,1,'numeric'),field(q[3],row,2,'decimal'));
+   foot.append(amt,remove);card.append(legend,field(q[1],row,0,'text',q[14]),pair,foot);list.append(card);
+ });
+ add.onclick=()=>{quote.rows.push(['','1','']);renderEstimate();$('#quote fieldset:last-child input').focus()};
+ fees.append(field(w[4],quote.fees,0,'decimal'),field(w[6],quote.fees,1,'decimal'));
+ function refresh(){
+   const r=estimate(quote.rows,...quote.fees);
+   r.lines.forEach((n,i)=>amounts[i].textContent=q[16]+' · '+(Number.isFinite(n)?fmt(n):'—'));
+   manual.hidden=true;message.textContent='';copy.disabled=printBtn.disabled=r.total===null;
+   preview.replaceChildren();
+   if(r.total===null){preview.textContent=q[12];return}
+   preview.append(el('h2',q[11]),el('div',new Date().toLocaleDateString(lang+'-IN',{dateStyle:'long'})));
+   quote.rows.forEach(([name,count,rate],i)=>preview.append(el('div',(i+1)+'. '+name.trim()+' · '+count+' × '+fmt(Math.round(Number(rate)*100))+' = '+fmt(r.lines[i]))));
+   preview.append(el('div',q[6]+' · '+fmt(r.parts)));
+   quote.fees.forEach((v,i)=>preview.append(el('div',w[i?6:4]+' · '+fmt(Math.round(Number(v)*100)))));
+   preview.append(el('strong',q[7]+' · '+fmt(r.total)),el('small',q[13]));
+ }
+ copy.onclick=async()=>{
+   const text=preview.innerText;
+   try{await navigator.clipboard.writeText(text);message.textContent=q[10]}
+   catch{manual.value=text;manual.hidden=false;manual.focus();manual.select();message.textContent=q[15]}
+ };
+ printBtn.onclick=()=>window.print();refresh();
+}
+const issues={
+ 'Slow flow':['Restricted supply or overdue filters','Compare flow at another cold tap. Note the last filter change and whether the tank was recently emptied.'],
+ 'No water':['Interrupted supply, an empty tank or a system fault','Record any visible error code and whether other taps work. Check the model manual for refill time.'],
+ 'Visible leak':['A connection, seal or housing may be leaking','Stop using the unit. Stay away from wet wiring. Close the water supply only if safe and arrange qualified service.'],
+ 'Taste or odour change':['Source water or treatment conditions may have changed','Use an alternative safe water source. Contact the water supplier or an accredited lab for testing before resuming use.'],
+ 'Continuous drain':['A refill cycle, low feed pressure or a shutoff fault','Record how long the drain runs after the last draw. Compare with the model manual and request service if it persists.'],
+ 'Unusual noise':['Vibration, air or a pump fault','Note whether the sound starts during refill. Stop use if there is overheating, a burning smell or electrical noise.']
+};
+const reportFields=['Service date','Technician or business','RO model','Reported issue','Work performed','Parts fitted','Visit outcome','Next visit','Notes'];
+const today=new Date();
+const report=[new Date(+today-today.getTimezoneOffset()*60000).toISOString().slice(0,10),'','','','','','Follow-up required','',''];
+function guide(){
+ const a=$('#extra'),select=el('select'),detail=el('div'),go=el('button','Start service report');
+ const label=el('label','Select a symptom');label.append(select);
+ for(const key of Object.keys(issues))select.append(el('option',key));
+ detail.className='preview';detail.setAttribute('aria-live','polite');
+ select.onchange=()=>{
+   const [cause,step]=issues[select.value];
+   detail.replaceChildren(el('h2','Possible cause'),el('div',cause),el('h2','Next step'),el('div',step));
+   const existing=!!report[3]&&report[3]!==select.value;
+   go.textContent=existing?'Open existing report instead':'Use in service report';
+
+ };
+ go.onclick=()=>{if(!report[3])report[3]=select.value;tool=5;render()};
+ a.replaceChildren(label,detail,el('p','For initial checks only. Follow the model manual. Never open powered or pressurised components. This guide cannot certify water quality.'),go);
+ select.onchange();
+}
+function serviceReport(){
+ const a=$('#extra'),grid=el('div'),panel=el('div'),buttons=el('div'),copy=el('button','Copy report'),print=el('button','Print / PDF'),msg=el('div'),manual=el('textarea');
+ grid.className='grid';panel.className='preview';buttons.className='pair';buttons.append(copy,print);
+ manual.hidden=true;manual.readOnly=true;manual.setAttribute('aria-label','Report text');msg.setAttribute('role','status');
+ reportFields.forEach((name,i)=>{
+   const box=el('label',name+([0,4].includes(i)?' *':''));
+   const input=el(i===6?'select':[4,8].includes(i)?'textarea':'input');
+   if(i===6)for(const text of ['Follow-up required','Completed','Inspection only'])input.append(el('option',text));
+   if(i===0||i===7)input.type='date';
+   input.maxLength=600;input.value=report[i];input.oninput=()=>{report[i]=input.value;updateReport()};
+   box.append(input);grid.append(box);
+ });
+ function updateReport(){
+   const error=!report[0]||!report[4].trim()?'Enter the service date and work performed.':report[7]&&report[7]<report[0]?'Next visit must be on or after the service date.':'';
+   msg.textContent='';manual.hidden=true;copy.disabled=print.disabled=!!error;
+   panel.replaceChildren(el('h2','RO service report'));
+   if(error){panel.append(el('div',error));return}
+   report.forEach((v,i)=>{if(v.trim())panel.append(el('div',reportFields[i]+' · '+v.trim()))});
+ }
+ copy.onclick=async()=>{const s=panel.innerText;try{await navigator.clipboard.writeText(s);msg.textContent='Report copied'}catch{manual.value=s;manual.hidden=false;manual.focus();manual.select();msg.textContent='Select and copy the report'}};
+ print.onclick=()=>window.print();
+ a.replaceChildren(el('p','Required fields are marked *. Copy or print before reloading.'),grid,panel,buttons,msg,manual);
+ updateReport();
+}
 function render(){
- const l=$('select').value,w=words[l];
+ const l='en',w=words[l];
  document.documentElement.lang=l;
  $('h1').textContent=w[0];
- $('nav').replaceChildren(...w.slice(1,4).map((name,i)=>{
+ $('nav').replaceChildren(...[...w.slice(1,4),labels[l][0],'Fault guide','Report'].map((name,i)=>{
    const button=document.createElement('button');
    button.textContent=name;button.setAttribute('aria-pressed',i===tool);
    button.onclick=()=>{tool=i;render();$('nav').children[i].focus()};return button;
  }));
+ $('#basic').hidden=tool>=3;$('#extra').hidden=tool<4;$('#quote').hidden=tool!==3;
+ $('footer').textContent=w[20];
+ if(tool===4){guide();return}
+ if(tool===5){serviceReport();return}
+ if(tool===3){renderEstimate();return}
  $('#fields').replaceChildren(...state[tool].map((value,i)=>{
    const label=document.createElement('label'),input=document.createElement('input');
    label.textContent=w[4+3*tool+i];
@@ -78,5 +195,10 @@ function render(){
  }));
  $('p').textContent=w[16+tool];$('footer').textContent=w[20];update();
 }
-$('select').onchange=render;render();
+render();
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+   $('#ready').textContent='Offline ready';
+ }).catch(()=>{$('#ready').textContent='Online mode'});
+}
 </script></html>
